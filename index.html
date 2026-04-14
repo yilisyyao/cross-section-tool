@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>截交体三维教学工具</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;background:#f5f5f0;display:flex;justify-content:center}
+#wrap{width:100%;max-width:520px;background:#fff;min-height:100vh;display:flex;flex-direction:column}
+#hdr{padding:11px 14px;border-bottom:1px solid #eee;display:flex;align-items:center;gap:8px}
+#hdr h1{font-size:16px;font-weight:600;color:#1a1a1a}
+#hdr span{font-size:11px;color:#888;background:#f0f0ec;padding:2px 8px;border-radius:20px}
+#tabs{display:flex;border-bottom:1px solid #eee}
+.tab{flex:1;padding:10px 4px;font-size:13px;text-align:center;cursor:pointer;color:#888;border-bottom:2px solid transparent}
+.tab.on{color:#185FA5;border-bottom-color:#185FA5;font-weight:500}
+#ep,#qp{display:none;flex-direction:column}
+#ep.on,#qp.on{display:flex}
+#tb{display:flex;flex-wrap:wrap;gap:5px;padding:8px 10px;border-bottom:1px solid #f0f0f0;background:#fafaf8}
+.tg{display:flex;flex-direction:column;gap:2px}
+.tl{font-size:10px;color:#aaa}
+.bg{display:flex;gap:3px;flex-wrap:wrap}
+.btn{font-size:11px;padding:4px 8px;border:1px solid #ddd;border-radius:6px;background:#fff;color:#333;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#f5f5f5}
+.btn.on{background:#e6f1fb;border-color:#378ADD;color:#0C447C}
+#cw{position:relative;width:100%;height:300px;background:#eef2f8}
+#c{width:100%;height:100%;display:block}
+#vlbl{position:absolute;top:8px;left:10px;font-size:11px;color:#666;background:rgba(255,255,255,.8);padding:2px 8px;border-radius:10px;pointer-events:none}
+#hlbl{position:absolute;bottom:8px;left:0;right:0;font-size:11px;color:#999;text-align:center;pointer-events:none}
+#sl{padding:10px 12px;display:flex;flex-direction:column;gap:8px;border-bottom:1px solid #f0f0f0}
+.cr{display:flex;align-items:center;gap:8px}
+.cr label{font-size:12px;color:#888;min-width:64px}
+.cr input[type=range]{flex:1;height:3px;-webkit-appearance:none;background:#ddd;border-radius:2px;outline:none}
+.cr input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;background:#378ADD;border-radius:50%;cursor:pointer}
+.cr span{font-size:12px;font-weight:500;min-width:44px;text-align:right;color:#333}
+#si{padding:9px 12px;font-size:12px;color:#7a4a00;background:#fff8ee;border-top:1px solid #ffd9a0;line-height:1.5}
+#qp{padding:12px;gap:12px;background:#fafaf8}
+.qcard{background:#fff;border-radius:12px;border:1px solid #eee;padding:14px;display:flex;flex-direction:column;gap:10px}
+#qcw{width:100%;height:200px;border-radius:8px;overflow:hidden;border:1px solid #e8e8e8;background:#eef2f8}
+#qc{width:100%;height:100%;display:block}
+#qnum{font-size:11px;color:#aaa}
+#qtxt{font-size:14px;font-weight:500;color:#1a1a1a;line-height:1.55}
+#qsub{font-size:12px;color:#999}
+#opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opt{padding:9px 10px;border:1px solid #ddd;border-radius:8px;font-size:13px;cursor:pointer;background:#fff;color:#333;text-align:left;line-height:1.35}
+.opt:hover{background:#f5f5f5}
+.opt.ok{background:#eaf3de;border-color:#3B6D11;color:#27500A}
+.opt.no{background:#fceaea;border-color:#A32D2D;color:#791F1F}
+#fb{font-size:12px;padding:10px;border-radius:8px;display:none;line-height:1.6}
+#fb.ok{display:block;background:#eaf3de;color:#3B6D11}
+#fb.no{display:block;background:#fceaea;color:#A32D2D}
+#qnav{display:flex;gap:8px;align-items:center}
+#sc{font-size:12px;color:#888;flex:1}
+#pg{display:flex;gap:4px;flex-wrap:wrap;padding:2px 0}
+.pd{width:9px;height:9px;border-radius:50%;background:#ddd}
+.pd.cur{background:#378ADD}.pd.dok{background:#639922}.pd.dno{background:#E24B4A}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="hdr"><h1>截交体三维教学工具</h1><span>互动版</span></div>
+  <div id="tabs">
+    <div class="tab on" onclick="switchTab('e')">探索模式</div>
+    <div class="tab" onclick="switchTab('q')">题目模式</div>
+  </div>
+
+  <div id="ep" class="on">
+    <div id="tb">
+      <div class="tg"><div class="tl">几何体</div>
+        <div class="bg" id="sbg">
+          <button class="btn on" data-s="cube">正方体</button>
+          <button class="btn" data-s="cyl">圆柱</button>
+          <button class="btn" data-s="cone">圆锥</button>
+          <button class="btn" data-s="sph">球体</button>
+          <button class="btn" data-s="p3">三棱柱</button>
+          <button class="btn" data-s="p6">六棱柱</button>
+          <button class="btn" data-s="y4">四棱锥</button>
+          <button class="btn" data-s="y3">三棱锥</button>
+        </div>
+      </div>
+      <div class="tg"><div class="tl">视图</div>
+        <div class="bg" id="vbg">
+          <button class="btn on" data-v="p">透视</button>
+          <button class="btn" data-v="f">正视</button>
+          <button class="btn" data-v="t">俯视</button>
+          <button class="btn" data-v="s">侧视</button>
+        </div>
+      </div>
+      <div class="tg"><div class="tl">切割方式</div>
+        <div class="bg" id="pbg">
+          <button class="btn on" data-p="h">水平切</button>
+          <button class="btn" data-p="v">垂直切</button>
+          <button class="btn" data-p="d">斜切</button>
+        </div>
+      </div>
+      <div class="tg"><div class="tl">显示</div>
+        <div class="bg" id="mbg">
+          <button class="btn on" data-m="a">完整</button>
+          <button class="btn" data-m="u">上半</button>
+          <button class="btn" data-m="l">下半</button>
+        </div>
+      </div>
+    </div>
+    <div id="cw"><canvas id="c"></canvas>
+      <div id="vlbl">透视图</div>
+      <div id="hlbl">拖动旋转 · 滚轮/双指缩放</div>
+    </div>
+    <div id="sl">
+      <div class="cr"><label>切割位置</label><input type="range" id="rp" min="-88" max="88" value="0" step="1" oninput="onSlide()"><span id="op">0</span></div>
+      <div class="cr"><label>切面倾斜</label><input type="range" id="rr" min="-55" max="55" value="0" step="1" oninput="onSlide()"><span id="or2">0°</span></div>
+    </div>
+    <div id="si">截交线：请拖动切割滑块</div>
+  </div>
+
+  <div id="qp">
+    <div class="qcard">
+      <div id="qcw"><canvas id="qc"></canvas></div>
+      <div><span id="qnum"></span><div id="qtxt">正在加载…</div></div>
+      <div id="qsub"></div>
+      <div id="opts"></div>
+      <div id="fb"></div>
+    </div>
+    <div id="qnav"><div id="sc">得分：0 / 0</div><button class="btn" onclick="nextQ()" style="padding:7px 14px;font-size:13px">下一题 →</button></div>
+    <div id="pg"></div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+var T = THREE;
+var curS='cube', curV='p', curP='h', curM='a';
+var sph={th:.7,ph:1.05,r:4}, drag=false, pm={x:0,y:0}, pinch=0;
+
+/* explore objects */
+var eRen, eCam, eScene, eMesh, ePMesh, eCLine, eClip;
+/* quiz objects */
+var qRen, qCam, qScene, qMesh, qPMesh, qCLine, qClip;
+var qi=0, qs=0, qa=false, qInited=false, qSph={th:.6,ph:1.0,r:4};
+
+/* ── geometry builders ── */
+function mkPrism(n,r,h){
+  var sh=new T.Shape();
+  for(var i=0;i<n;i++){
+    var a=i/n*Math.PI*2-Math.PI/2;
+    i ? sh.lineTo(Math.cos(a)*r,Math.sin(a)*r) : sh.moveTo(Math.cos(a)*r,Math.sin(a)*r);
+  }
+  sh.closePath();
+  var g=new T.ExtrudeGeometry(sh,{depth:h,bevelEnabled:false});
+  g.translate(0,-h/2,0);
+  g.applyMatrix4(new T.Matrix4().makeRotationX(Math.PI/2));
+  return g;
+}
+function mkPyr(n,r,h){
+  var v=[],f=[];
+  for(var i=0;i<n;i++){var a=i/n*Math.PI*2-Math.PI/2;v.push(Math.cos(a)*r,0,Math.sin(a)*r);}
+  v.push(0,h,0);
+  for(var i=0;i<n;i++) f.push(i,(i+1)%n,n);
+  for(var i=1;i<n-1;i++) f.push(0,i,i+1);
+  var g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(v,3));
+  g.setIndex(f); g.computeVertexNormals(); g.translate(0,-h/2,0);
+  return g;
+}
+var GEO={
+  cube: function(){return new T.BoxGeometry(1.8,1.8,1.8);},
+  cyl:  function(){return new T.CylinderGeometry(.9,.9,2,64,4);},
+  cone: function(){return new T.ConeGeometry(1.05,2.1,64,4);},
+  sph:  function(){return new T.SphereGeometry(1.1,64,40);},
+  p3:   function(){return mkPrism(3,1,2);},
+  p6:   function(){return mkPrism(6,1,2);},
+  y4:   function(){return mkPyr(4,1.1,2);},
+  y3:   function(){return mkPyr(3,1.1,2);}
+};
+
+/* ── core: single authoritative plane ── */
+function buildClipPlane(posV, rotR, mode){
+  /*
+   * THREE.Plane equation: normal · point + constant = 0
+   * i.e. the plane passes through points where dot(normal, P) = -constant
+   *
+   * h: normal=(0,1,0)  → plane at y = -posV
+   * v: normal=(1,0,0)  → plane at x = -posV
+   * d: normal=(sin t, cos t, 0) rotated around Z
+   */
+  var pl = new T.Plane();
+  if(mode==='h'){
+    pl.normal.set(0,1,0);
+    pl.constant = posV;
+  } else if(mode==='v'){
+    pl.normal.set(1,0,0);
+    pl.constant = posV;
+  } else {
+    var tilt = rotR + 0.45;
+    pl.normal.set(Math.sin(tilt), Math.cos(tilt), 0);
+    pl.normal.normalize();
+    pl.constant = posV;
+  }
+  return pl;
+}
+
+function positionPlaneMesh(pmesh, posV, rotR, mode){
+  /*
+   * Visual plane mesh must sit exactly on the mathematical plane.
+   * Plane equation: dot(n, P) + c = 0  →  the plane passes through P0 = -c * n
+   * So we set position = -constant * normal = -posV * normal
+   * and rotation to face along normal.
+   */
+  if(mode==='h'){
+    pmesh.rotation.set(0,0,0);
+    pmesh.position.set(0, -posV, 0);
+  } else if(mode==='v'){
+    pmesh.rotation.set(0, 0, Math.PI/2);
+    pmesh.position.set(-posV, 0, 0);
+  } else {
+    var tilt = rotR + 0.45;
+    var nx = Math.sin(tilt), ny = Math.cos(tilt);
+    pmesh.rotation.set(-tilt, 0, 0);
+    /* position = -posV * normal */
+    pmesh.position.set(-posV * nx, -posV * ny, 0);
+  }
+}
+
+function calcCross(geo, pl){
+  var pa=geo.attributes.position, ia=geo.index?geo.index.array:null;
+  var tc=ia?ia.length/3:pa.count/3, pts=[];
+  var gv=function(i){return new T.Vector3(pa.getX(i),pa.getY(i),pa.getZ(i));};
+  for(var t=0;t<tc;t++){
+    var a=ia?ia[t*3]:t*3, b=ia?ia[t*3+1]:t*3+1, c=ia?ia[t*3+2]:t*3+2;
+    var vs=[gv(a),gv(b),gv(c)];
+    var ds=vs.map(function(p){return pl.normal.dot(p)+pl.constant;});
+    var cp=[];
+    for(var e=0;e<3;e++){
+      var n2=(e+1)%3;
+      if((ds[e]<0&&ds[n2]>0)||(ds[e]>0&&ds[n2]<0)){
+        var tt=-ds[e]/(ds[n2]-ds[e]);
+        cp.push(new T.Vector3().lerpVectors(vs[e],vs[n2],tt));
+      }
+    }
+    if(cp.length===2) pts.push(cp[0],cp[1]);
+  }
+  return pts;
+}
+
+function mkPlaneMesh(sc){
+  var g=new T.PlaneGeometry(3.2,3.2);
+  var m=new T.Mesh(g, new T.MeshBasicMaterial({
+    color:0xE24B4A,transparent:true,opacity:.13,side:T.DoubleSide,depthWrite:false
+  }));
+  m.add(new T.LineSegments(new T.EdgesGeometry(g), new T.LineBasicMaterial({color:0xE24B4A})));
+  sc.add(m);
+  return m;
+}
+
+/* ── explore init ── */
+function initExplore(){
+  var cv=document.getElementById('c');
+  eRen=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  eRen.setPixelRatio(Math.min(devicePixelRatio,2));
+  eRen.localClippingEnabled=true;
+
+  eScene=new T.Scene();
+  eScene.add(new T.AmbientLight(0xffffff,.5));
+  var dl=new T.DirectionalLight(0xffffff,.95); dl.position.set(3,5,4); eScene.add(dl);
+  var dl2=new T.DirectionalLight(0x88aaff,.35); dl2.position.set(-3,-2,-3); eScene.add(dl2);
+  var grid=new T.GridHelper(4,8,0xcccccc,0xdddddd); grid.position.y=-1.2; eScene.add(grid);
+
+  eCam=new T.PerspectiveCamera(42,1,.1,100);
+
+  /* IMPORTANT: create plane mesh before rebuildMesh() */
+  ePMesh = mkPlaneMesh(eScene); ePMesh.visible=false;
+
+  eResize();
+  moveCam();
+
+  wireGroup('sbg','data-s',function(v){curS=v; rebuildMesh();});
+  wireGroup('vbg','data-v',setView);
+  wireGroup('pbg','data-p',function(v){curP=v; refreshCut();});
+  wireGroup('mbg','data-m',function(v){curM=v; applyClipMode();});
+
+  window.addEventListener('resize', eResize);
+  setupDrag();
+  rebuildMesh();
+
+  (function loop(){
+    requestAnimationFrame(loop);
+    if(curV==='p'&&!drag){sph.th+=.003; moveCam();}
+    eRen.render(eScene,eCam);
+  })();
+}
+
+function eResize(){
+  var wp=document.getElementById('cw');
+  eRen.setSize(wp.clientWidth,wp.clientHeight);
+  eCam.aspect=wp.clientWidth/wp.clientHeight;
+  eCam.updateProjectionMatrix();
+}
+
+function wireGroup(id,attr,cb){
+  document.getElementById(id).querySelectorAll('.btn').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.getElementById(id).querySelectorAll('.btn').forEach(function(x){x.classList.remove('on');});
+      b.classList.add('on'); cb(b.getAttribute(attr));
+    });
+  });
+}
+
+function rebuildMesh(){
+  if(eMesh) eScene.remove(eMesh);
+  if(eCLine){eScene.remove(eCLine); eCLine=null;}
+  var g=GEO[curS]();
+  eMesh=new T.Mesh(g, new T.MeshPhongMaterial({
+    color:0x378ADD,transparent:true,opacity:.78,
+    side:T.DoubleSide,shininess:55,specular:0x4488bb
+  }));
+  eScene.add(eMesh);
+  refreshCut();
+}
+
+function refreshCut(){
+  var posV = parseInt(document.getElementById('rp').value) / 100;
+  var rotR = parseInt(document.getElementById('rr').value) * Math.PI / 180;
+
+  /* One plane to rule them all */
+  eClip = buildClipPlane(posV, rotR, curP);
+  positionPlaneMesh(ePMesh, posV, rotR, curP);
+  applyClipMode();
+
+  /* Cross-section line from the SAME plane */
+  if(eCLine){eScene.remove(eCLine); eCLine=null;}
+  var pts = calcCross(GEO[curS](), eClip);
+  if(pts.length){
+    eCLine=new T.LineSegments(
+      new T.BufferGeometry().setFromPoints(pts),
+      new T.LineBasicMaterial({color:0xFF2222, depthTest:false})
+    );
+    eCLine.renderOrder=999;
+    eScene.add(eCLine);
+  }
+  updateInfo();
+}
+
+function applyClipMode(){
+  if(!eMesh||!eClip) return;
+  if(curM==='a'){
+    eMesh.material.clippingPlanes=[];
+  } else if(curM==='u'){
+    var pn=new T.Plane().copy(eClip); pn.negate();
+    eMesh.material.clippingPlanes=[pn];
+  } else {
+    eMesh.material.clippingPlanes=[eClip.clone()];
+  }
+}
+
+function onSlide(){
+  document.getElementById('op').textContent  = document.getElementById('rp').value;
+  document.getElementById('or2').textContent = document.getElementById('rr').value+'°';
+  refreshCut();
+}
+
+var SINFO={
+  cube:{h:'正方形 或 矩形',      v:'矩形',            d:'三角形到六边形均可能'},
+  cyl: {h:'圆形',                v:'矩形',            d:'椭圆'},
+  cone:{h:'圆形',                v:'三角形 或 双曲线', d:'椭圆 / 抛物线 / 双曲线'},
+  sph: {h:'圆形',                v:'圆形',            d:'圆形'},
+  p3:  {h:'三角形',              v:'矩形',            d:'多边形'},
+  p6:  {h:'六边形',              v:'矩形',            d:'多边形'},
+  y4:  {h:'正方形',              v:'三角形',           d:'梯形或三角形'},
+  y3:  {h:'三角形',              v:'三角形',           d:'三角形或梯形'}
+};
+var SN={cube:'正方体',cyl:'圆柱',cone:'圆锥',sph:'球体',p3:'三棱柱',p6:'六棱柱',y4:'四棱锥',y3:'三棱锥'};
+var PN={h:'水平',v:'垂直',d:'斜'};
+
+function updateInfo(){
+  var sec=(SINFO[curS]||{})[curP]||'—';
+  document.getElementById('si').textContent='【'+SN[curS]+' × '+PN[curP]+'切】截交线形状：'+sec;
+}
+
+function setView(v){
+  curV=v;
+  var vm={p:{th:.7,ph:1.05,r:4},f:{th:0,ph:Math.PI/2,r:4},t:{th:0,ph:.01,r:4},s:{th:Math.PI/2,ph:Math.PI/2,r:4}};
+  var vl={p:'透视图',f:'正视图',t:'俯视图',s:'侧视图'};
+  Object.assign(sph,vm[v]); moveCam();
+  document.getElementById('vlbl').textContent=vl[v];
+  document.getElementById('hlbl').textContent=v==='p'?'拖动旋转 · 滚轮/双指缩放':vl[v]+'（固定视角）';
+}
+
+function moveCam(){
+  eCam.position.set(
+    sph.r*Math.sin(sph.ph)*Math.sin(sph.th),
+    sph.r*Math.cos(sph.ph),
+    sph.r*Math.sin(sph.ph)*Math.cos(sph.th)
+  );
+  eCam.lookAt(0,0,0);
+}
+
+function setupDrag(){
+  var cv=document.getElementById('c');
+  cv.addEventListener('mousedown',function(e){drag=true;pm={x:e.clientX,y:e.clientY};});
+  window.addEventListener('mouseup',function(){drag=false;});
+  window.addEventListener('mousemove',function(e){
+    if(!drag||curV!=='p') return;
+    sph.th-=(e.clientX-pm.x)*.009;
+    sph.ph=Math.max(.06,Math.min(Math.PI-.06,sph.ph+(e.clientY-pm.y)*.009));
+    pm={x:e.clientX,y:e.clientY}; moveCam();
+  });
+  cv.addEventListener('touchstart',function(e){
+    if(e.touches.length===1){drag=true;pm={x:e.touches[0].clientX,y:e.touches[0].clientY};}
+    else if(e.touches.length===2) pinch=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+  },{passive:true});
+  window.addEventListener('touchend',function(){drag=false;});
+  window.addEventListener('touchmove',function(e){
+    if(curV!=='p') return;
+    if(e.touches.length===1&&drag){
+      sph.th-=(e.touches[0].clientX-pm.x)*.013;
+      sph.ph=Math.max(.06,Math.min(Math.PI-.06,sph.ph+(e.touches[0].clientY-pm.y)*.013));
+      pm={x:e.touches[0].clientX,y:e.touches[0].clientY}; moveCam();
+    } else if(e.touches.length===2){
+      var d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+      sph.r=Math.max(1.8,Math.min(9,sph.r*(pinch/d))); pinch=d; moveCam();
+    }
+  },{passive:true});
+  cv.addEventListener('wheel',function(e){
+    sph.r=Math.max(1.8,Math.min(9,sph.r+e.deltaY*.005)); moveCam();
+  },{passive:true});
+}
+
+/* ── quiz ── */
+var QUIZ=[
+  {s:'cyl', p:'h',pos:0, rot:0, q:'圆柱被水平面切割，截交线是什么形状？',      opts:['圆形','椭圆','矩形','三角形'],             ans:0,exp:'水平切割圆柱，切面与轴线垂直，截交线为圆形。'},
+  {s:'cyl', p:'d',pos:0, rot:30,q:'圆柱被倾斜面切割，截交线是？',              opts:['圆形','椭圆','矩形','双曲线'],             ans:1,exp:'斜切圆柱截面为椭圆，倾角越大椭圆越扁。'},
+  {s:'cone',p:'h',pos:30,rot:0, q:'圆锥被水平面从中段截切，截交线是？',        opts:['三角形','椭圆','圆形','抛物线'],           ans:2,exp:'水平切圆锥，截面平行底面，截交线为圆形。'},
+  {s:'cone',p:'v',pos:0, rot:0, q:'圆锥被过轴线的平面切割，截交线是？',        opts:['圆形','等腰三角形','矩形','梯形'],         ans:1,exp:'过轴线切割圆锥，截面含轴线，交线为等腰三角形。'},
+  {s:'sph', p:'h',pos:0, rot:0, q:'球体被任意平面截切，截交线形状是？',        opts:['椭圆','圆形','双曲线','不确定'],           ans:1,exp:'球被任意平面截切，截交线都是圆形。'},
+  {s:'cube',p:'d',pos:0, rot:30,q:'正方体被斜切，截交线可能是？',              opts:['只能三角形','只能矩形','三角形到六边形均可能','只能六边形'],ans:2,exp:'正方体斜切截面取决于角度，可得三到六边形。'},
+  {s:'p6',  p:'h',pos:0, rot:0, q:'正六棱柱被水平面截切，截交线是？',          opts:['圆形','正六边形','矩形','梯形'],           ans:1,exp:'水平切六棱柱，截面平行底面，交线为正六边形。'},
+  {s:'y4',  p:'h',pos:30,rot:0, q:'四棱锥被水平面截切，截交线是？',            opts:['三角形','梯形','正方形','矩形'],           ans:2,exp:'水平切四棱锥，截面平行底面，交线为正方形。'},
+  {s:'p3',  p:'v',pos:0, rot:0, q:'三棱柱被垂直于底面的平面截切，截交线是？',  opts:['三角形','矩形','椭圆','梯形'],             ans:1,exp:'垂直截切棱柱侧面，截面与轴平行，交线为矩形。'},
+  {s:'y4',  p:'d',pos:10,rot:25,q:'四棱锥被斜面截切，截交线可能是？',          opts:['圆形','只能三角形','梯形或三角形','正方形'],ans:2,exp:'斜切四棱锥：平行一侧面→三角形，截四侧面→梯形。'}
+];
+
+function initQuiz(){
+  var cv=document.getElementById('qc'), wp=document.getElementById('qcw');
+  qRen=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+  qRen.setPixelRatio(Math.min(devicePixelRatio,2));
+  qRen.localClippingEnabled=true;
+  qRen.setSize(wp.clientWidth,wp.clientHeight);
+
+  qScene=new T.Scene();
+  qScene.add(new T.AmbientLight(0xffffff,.5));
+  var dl=new T.DirectionalLight(0xffffff,.9); dl.position.set(3,5,4); qScene.add(dl);
+
+  qCam=new T.PerspectiveCamera(42,wp.clientWidth/wp.clientHeight,.1,100);
+
+  /* IMPORTANT: create plane mesh before loadQ() */
+  qPMesh = mkPlaneMesh(qScene); qPMesh.visible=false;
+
+  buildProg();
+  loadQ(0);
+
+  (function ql(){
+    requestAnimationFrame(ql);
+    qSph.th+=.004;
+    qCam.position.set(
+      qSph.r*Math.sin(qSph.ph)*Math.sin(qSph.th),
+      qSph.r*Math.cos(qSph.ph),
+      qSph.r*Math.sin(qSph.ph)*Math.cos(qSph.th)
+    );
+    qCam.lookAt(0,0,0);
+    qRen.render(qScene,qCam);
+  })();
+}
+
+function buildProg(){
+  var pb=document.getElementById('pg'); pb.innerHTML='';
+  QUIZ.forEach(function(_,i){
+    var d=document.createElement('div');
+    d.className='pd'+(i===0?' cur':'');
+    d.id='pd'+i; pb.appendChild(d);
+  });
+}
+
+function loadQ(i){
+  qa=false;
+  var q=QUIZ[i%QUIZ.length];
+  document.getElementById('qnum').textContent='第 '+(i+1)+' / '+QUIZ.length+' 题　';
+  document.getElementById('qtxt').textContent=q.q;
+  document.getElementById('qsub').textContent='观察旋转模型，选择截交线形状';
+  document.getElementById('fb').className='';
+  document.getElementById('sc').textContent='得分：'+qs+' / '+i;
+
+  if(qMesh) qScene.remove(qMesh);
+  if(qCLine){qScene.remove(qCLine); qCLine=null;}
+
+  var posV=q.pos/100, rotR=q.rot*Math.PI/180;
+  var g=GEO[q.s]();
+  qMesh=new T.Mesh(g, new T.MeshPhongMaterial({
+    color:0x7F77DD,transparent:true,opacity:.82,side:T.DoubleSide,shininess:55
+  }));
+  qScene.add(qMesh);
+
+  /* Same pattern: one plane for both visual and calc */
+  qClip = buildClipPlane(posV, rotR, q.p);
+  positionPlaneMesh(qPMesh, posV, rotR, q.p);
+
+  var pts=calcCross(g, qClip);
+  if(pts.length){
+    qCLine=new T.LineSegments(
+      new T.BufferGeometry().setFromPoints(pts),
+      new T.LineBasicMaterial({color:0xFF2222, depthTest:false})
+    );
+    qCLine.renderOrder=999;
+    qScene.add(qCLine);
+  }
+
+  var od=document.getElementById('opts'); od.innerHTML='';
+  q.opts.forEach(function(o,oi){
+    var b=document.createElement('button'); b.className='opt'; b.textContent=o;
+    b.onclick=function(){answerQ(oi,q.ans,q.exp,b,i);};
+    od.appendChild(b);
+  });
+
+  document.querySelectorAll('.pd').forEach(function(d,j){
+    d.className='pd'+(j===i%QUIZ.length?' cur':'');
+  });
+}
+
+function answerQ(chosen,correct,exp,btn,i){
+  if(qa) return; qa=true;
+  document.querySelectorAll('.opt')[correct].classList.add('ok');
+  var ok=chosen===correct;
+  if(!ok) btn.classList.add('no'); else qs++;
+  var fb=document.getElementById('fb');
+  fb.textContent=(ok?'✓ 正确！':'✗ 错误。')+' '+exp;
+  fb.className=ok?'ok':'no';
+  document.getElementById('sc').textContent='得分：'+qs+' / '+(qi+1);
+  var pd=document.getElementById('pd'+(i%QUIZ.length));
+  if(pd) pd.className='pd '+(ok?'dok':'dno');
+}
+
+function nextQ(){
+  qi++;
+  if(qi<QUIZ.length){
+    loadQ(qi);
+  } else {
+    document.getElementById('qtxt').textContent='全部完成！得分：'+qs+' / '+QUIZ.length;
+    document.getElementById('opts').innerHTML='<button class="btn" style="padding:8px 16px;font-size:13px" onclick="qi=0;qs=0;buildProg();loadQ(0)">重新开始</button>';
+    document.getElementById('fb').className='';
+  }
+}
+
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach(function(el,i){el.classList.toggle('on',i===(t==='e'?0:1));});
+  document.getElementById('ep').classList.toggle('on',t==='e');
+  document.getElementById('qp').classList.toggle('on',t==='q');
+  if(t==='q'&&!qInited){qInited=true; setTimeout(initQuiz,80);}
+}
+
+window.addEventListener('load', initExplore);
+</script>
+</body>
+</html>
